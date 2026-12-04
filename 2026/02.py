@@ -1,3 +1,5 @@
+from typing import Iterable
+
 test_programs = ["obbvb", "roygbv", "vbgyor", "vvvvvv"]
 test_outputs = [16, 11, 30, 35]
 order = "roygbv"
@@ -15,7 +17,7 @@ def calc_movement(seek: str, idx: int) -> tuple[int, int]:
     return move, idx
 
 
-def run_program(prog: str) -> int:
+def run_program(prog: Iterable[str]) -> int:
     moves = 0
     idx = 0
     for p in prog:
@@ -26,16 +28,7 @@ def run_program(prog: str) -> int:
 
 
 def run_program_longest(prog: str) -> int:
-    moves = 0
-    idx = 0
-    prog_list = list(prog)
-    prog_list = sorted(prog_list, key=lambda x: "oygbvr".index(x), reverse=True)
-
-    for p in prog_list:
-        move, idx = calc_movement(p, idx)
-        moves += move
-
-    return moves
+    return run_program(sorted(prog, key=lambda x: "oygbvr".index(x), reverse=True))
 
 
 for test_prog, test_out in zip(test_programs, test_outputs):
