@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from itertools import combinations
 
 test_maps = [
     """#..#
@@ -109,9 +110,9 @@ def extract_coords(m: list[str]) -> set[Coord]:
 
 
 def check_square(coords: set[Coord], size: int, start: Coord, rot: int = 0) -> bool:
+    # check bottom left and bottom right
     if (
         Coord(start.x + size, start.y - rot) in coords
-        and Coord(start.x + rot, start.y + size) in coords
         and Coord(start.x + rot + size, start.y + size - rot) in coords
     ):
         return True
@@ -120,20 +121,23 @@ def check_square(coords: set[Coord], size: int, start: Coord, rot: int = 0) -> b
 
 def count_squares(m: list[str], rotated: bool = False) -> int:
     coords = extract_coords(m)
-    max_size = len(m)
     total = 0
-    for coord in coords:
-        size = 1
-        while size <= max_size:
-            if check_square(coords, size, coord):
-                total += 1
-            if rotated:
-                rot = 1
-                while rot <= max_size:
-                    if check_square(coords, size, coord, rot):
-                        total += 1
-                    rot += 1
-            size += 1
+    for top_left, top_right in combinations(coords, 2):
+        if not rotated and top_left.x != top_right.x:
+            continue
+
+        # ensure we have the correct top left and right
+        if top_left.y > top_right.y:
+            top_left, top_right = top_right, top_left
+
+        # in the rotated case skip if we have bottom right and top right
+        if top_left.x > top_right.x or top_left.y == top_right.y:
+            continue
+
+        if check_square(
+            coords, top_right.y - top_left.y, top_left, top_right.x - top_left.x
+        ):
+            total += 1
 
     return total
 
