@@ -1,4 +1,5 @@
 import math
+from collections import Counter
 
 
 test_inpt = """57
@@ -30,16 +31,9 @@ def parse(inpt):
 
 def common_product(inpt, least=False):
     inpt = parse(inpt)
+    counts = Counter(inpt)
 
-    options = set(inpt)
-    counts = {}
-    for o in options:
-        counts[o] = inpt.count(o)
-
-    reverse = True
-    if least:
-        reverse = False
-    sorted_options = sorted(counts.keys(), key=lambda x: counts[x], reverse=reverse)
+    sorted_options = sorted(counts, key=counts.__getitem__, reverse=not least)
 
     return math.prod(sorted_options[:3])
 
